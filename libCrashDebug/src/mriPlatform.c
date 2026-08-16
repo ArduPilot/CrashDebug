@@ -1354,6 +1354,19 @@ static int chibios_update_threads()
         }
     }
 
+    /* GDB associates the initial stop registers with the first reported
+     * thread. Keep the ChibiOS current thread first so that association is
+     * correct before GDB starts requesting per-thread register contexts. */
+    size_t thd_idx;
+    for (thd_idx = 1; thd_idx < thread_count; thd_idx++) {
+        if (thread_details[thd_idx].threadid == current_thread) {
+            const struct thread_detail current_detail = thread_details[thd_idx];
+            thread_details[thd_idx] = thread_details[0];
+            thread_details[0] = current_detail;
+            break;
+        }
+    }
+
     return TRUE;
 }
 
